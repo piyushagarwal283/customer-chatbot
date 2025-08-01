@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+        #chatbox { width: 100%; max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px #aaa; }
+        .bot, .user { margin: 10px 0; }
+        .bot { color: blue; }
+        .user { text-align: right; color: green; }
+        input { width: 80%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+        button { padding: 10px; border: none; background: #007BFF; color: white; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div id="chatbox">
+        <div class="bot">🤖 Bot: Hello! How was your day? Hope you're doing well.</div>
+        <div class="bot">Choose an option:<br>1. Track Order<br>2. Request Refund<br>3. Ask a Question<br>4. Talk to Human Agent<br>5. Exit</div>
+    </div>
+    <div style="text-align: center; margin-top: 20px;">
+        <input id="userInput" type="text" placeholder="Type your message..." />
+        <button onclick="send()">Send</button>
+    </div>
+
+    <script>
+        function send() {
+            let input = document.getElementById("userInput").value;
+            let chatbox = document.getElementById("chatbox");
+            if (input.trim() === "") return;
+
+            chatbox.innerHTML += `<div class="user">You: ${input}</div>`;
+            fetch(`/get?msg=${encodeURIComponent(input)}`)
+                .then(res => res.json())
+                .then(data => {
+                    chatbox.innerHTML += `<div class="bot">🤖 Bot: ${data.reply}</div>`;
+                    document.getElementById("userInput").value = "";
+                    chatbox.scrollTop = chatbox.scrollHeight;
+                });
+        }
+    </script>
+</body>
+</html>
